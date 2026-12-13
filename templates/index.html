@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Public transportation usage and passenger-load analysis dashboard.">
+  <title>Transit Insights | Public Transportation Analysis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-theme="ocean">
+  <header class="hero">
+    <div class="theme-control">
+      <label for="theme-selector">Theme</label>
+      <select id="theme-selector" aria-label="Choose dashboard color theme">
+        <option value="ocean">Ocean blue</option>
+        <option value="forest">Forest green</option>
+        <option value="violet">Royal violet</option>
+        <option value="midnight">Midnight</option>
+      </select>
+    </div>
+    <div class="hero-inner">
+      <p class="eyebrow">FDE Mini Project · Project 21 · Section 5</p>
+      <h1>Public Transportation<br>Data Analysis</h1>
+      <p class="hero-copy">A data-led look at passenger loads, busy hours, routes and stops.</p>
+      <p class="team-credit">Team: N. Varshini and V. Praharsha</p>
+      <a class="button" href="#dashboard">Explore the findings <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="hero-mark" aria-hidden="true">↗</div>
+  </header>
+
+  <main id="dashboard">
+    <section class="panel filter-panel" aria-label="Dashboard filters">
+      <form method="get" action="{{ url_for('index') }}" class="filter-form">
+        <label>From
+          <input type="date" name="date_from" value="{{ filters.date_from }}"
+                 min="{{ date_limits.first_day }}" max="{{ date_limits.last_day }}">
+        </label>
+        <label>To
+          <input type="date" name="date_to" value="{{ filters.date_to }}"
+                 min="{{ date_limits.first_day }}" max="{{ date_limits.last_day }}">
+        </label>
+        <label>Line
+          <select name="line_id">
+            <option value="">All lines</option>
+            {% for option in line_options %}
+            <option value="{{ option.line_id }}" {% if filters.line_id == option.line_id %}selected{% endif %}>Line {{ option.line_id }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Stop
+          <select name="stop_id">
+            <option value="">All stops</option>
+            {% for option in stop_options %}
+            <option value="{{ option.stop_id }}" {% if filters.stop_id == option.stop_id %}selected{% endif %}>Stop {{ option.stop_id }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button class="filter-button" type="submit">Apply filters</button>
+        <button class="filter-button secondary-button" type="submit"
+                formaction="{{ url_for('export_csv') }}">Download CSV</button>
+        <a class="reset-link" href="{{ url_for('index') }}">Reset</a>
+      </form>
+    </section>
+
+    <section class="section-heading">
+      <div>
+        <p class="eyebrow">The network at a glance</p>
+        <h2>Service snapshot</h2>
+      </div>
+      <p class="section-note">{{ kpis.first_day or 'No matching dates' }} to {{ kpis.last_day or '—' }} · Passenger counts represent stop-level observations, not unique individual riders.</p>
+    </section>
+
+    <section class="kpi-grid" aria-label="Key project metrics">
+      <article class="kpi-card"><span>Clean observations</span><strong>{{ "{:,}".format(kpis.observations) }}</strong><small>After duplicate removal</small></article>
+      <article class="kpi-card"><span>Operating days</span><strong>{{ "{:,}".format(kpis.operating_days) }}</strong><small>Dates represented in source</small></article>
+      <article class="kpi-card"><span>Active lines</span><strong>{{ "{:,}".format(kpis.active_lines) }}</strong><small>Distinct line identifiers</small></article>
+      <article class="kpi-card"><span>Average passenger load</span><strong>{{ "%.1f"|format(kpis.avg_passengers) }}</strong><small>Passengers per stop observation</small></article>
+      <article class="kpi-card"><span>Above recorded capacity</span><strong>{{ "{:,}".format(kpis.capacity_exceedances) }}</strong><small>Observations above recorded seats</small></article>
+    </section>
+
+    <section class="chart-grid" aria-label="Project visualizations">
+      <article class="panel chart-panel">
+        <div class="panel-heading"><div><p class="eyebrow">Trend</p><h3>Passenger load by month</h3></div><span class="chart-number">01</span></div>
+        <svg id="monthly-chart" class="dashboard-chart" role="img" aria-label="Average passengers by month"></svg>
+      </article>
+      <article class="panel chart-panel">
+        <div class="panel-heading"><div><p class="eyebrow">Daily rhythm</p><h3>Passenger load by hour</h3></div><span class="chart-number">02</span></div>
+        <svg id="hourly-chart" class="dashboard-chart" role="img" aria-label="Average passengers by hour"></svg>
+      </article>
+      <article class="panel chart-panel">
+        <div class="panel-heading"><div><p class="eyebrow">Route comparison</p><h3>Highest-load lines</h3></div><span class="chart-number">03</span></div>
+        <svg id="lines-chart" class="dashboard-chart" role="img" aria-label="Highest-load lines"></svg>
+      </article>
+      <article class="panel chart-panel">
+        <div class="panel-heading"><div><p class="eyebrow">Stop comparison</p><h3>Highest-load stops</h3></div><span class="chart-number">04</span></div>
+        <svg id="stops-chart" class="dashboard-chart" role="img" aria-label="Highest-load stops"></svg>
+      </article>
+      <article class="panel chart-panel chart-wide">
+        <div class="panel-heading"><div><p class="eyebrow">Capacity</p><h3>Average seat utilization by direction</h3></div><span class="chart-number">05</span></div>
+        <svg id="directions-chart" class="dashboard-chart" role="img" aria-label="Average seat utilization by direction"></svg>
+        <p class="chart-caption">Utilization is calculated as passengers divided by recorded vehicle seats. Values can exceed 100% in crowded observations.</p>
+      </article>
+    </section>
+
+    <section class="section-heading table-heading">
+      <div><p class="eyebrow">SQL-backed results</p><h2>Where loads are highest</h2></div>
+      <p class="section-note">Rankings require at least 1,000 observations to reduce small-sample effects.</p>
+    </section>
+    <section class="table-grid">
+      <article class="panel table-panel">
+        <div class="table-title"><h3>Top lines</h3><label class="table-search">Search <input type="search" data-table-search="lines-table" placeholder="Line ID"></label></div>
+        <div class="table-scroll"><table><thead><tr><th>Line</th><th>Observations</th><th>Avg. passengers</th><th>Avg. seats used</th></tr></thead>
+          <tbody id="lines-table">{% for row in lines %}<tr><td>Line {{ row.line_id }}</td><td>{{ "{:,}".format(row.observation_count) }}</td><td>{{ "%.1f"|format(row.avg_passengers) }}</td><td>{{ "%.1f"|format(row.avg_load_pct) }}%</td></tr>{% endfor %}</tbody>
+        </table></div>
+      </article>
+      <article class="panel table-panel">
+        <div class="table-title"><h3>Top stops</h3><label class="table-search">Search <input type="search" data-table-search="stops-table" placeholder="Stop ID"></label></div>
+        <div class="table-scroll"><table><thead><tr><th>Stop ID</th><th>Observations</th><th>Avg. passengers</th></tr></thead>
+          <tbody id="stops-table">{% for row in stops %}<tr><td>{{ row.stop_id }}</td><td>{{ "{:,}".format(row.observation_count) }}</td><td>{{ "%.1f"|format(row.avg_passengers) }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+      </article>
+    </section>
+
+    <section class="insight-strip">
+      <div><p class="eyebrow">Interpret with care</p><h2>What the numbers can tell us</h2></div>
+      <p>The highest-load hours and line/stop rankings can help identify where service planning deserves a closer look. They are descriptive signals, not proof of a cause. The source has line and stop IDs but no names or geographic coordinates, so this dashboard avoids assigning locations it cannot verify.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>FDE Mini Project · Public Transportation Data Analysis</span>
+    <a href="{{ url_for('api_summary') }}">View dashboard data (JSON)</a>
+  </footer>
+  <script src="{{ url_for('static', filename='theme.js') }}" defer></script>
+  <script id="dashboard-data" type="application/json">{{ {
+    "monthly": monthly,
+    "hourly": hourly,
+    "lines": lines,
+    "stops": stops,
+    "directions": directions
+  }|tojson }}</script>
+  <script src="{{ url_for('static', filename='dashboard.js') }}" defer></script>
+</body>
+</html>

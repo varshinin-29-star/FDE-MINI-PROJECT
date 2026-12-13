@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+transport.db*
+transport.tmp.db*
+cleaned_transport.csv
+cleaned_transport.tmp.csv
+public_transport.parquet
+project_source.zip

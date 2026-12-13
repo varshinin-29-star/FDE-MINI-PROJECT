@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: transit-insights
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements-render.txt
+    startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_PATH
+        value: /var/data/transport.db
+    disk:
+      name: transport-data
+      mountPath: /var/data
+      sizeGB: 5
