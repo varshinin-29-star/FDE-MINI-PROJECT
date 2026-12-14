@@ -3,6 +3,12 @@ TEAM MEMBERS : N.VARSHINI,v.PRAHARSHA
 
 FDE Mini Project 21 — an end-to-end passenger-load analysis using the supplied transport dataset.
 
+## GitHub repository and dashboard access
+
+Project source: <https://github.com/varshinin-29-star/FDE-MINI-PROJECT>.
+
+The local dashboard address, `http://127.0.0.1:5000`, works only on the computer running Flask. This repository does not yet have a public live dashboard; deploy the Flask app to a hosting provider if you need a shareable website URL.
+
 ## What is included
 
 - `clean_data.py` — validates, cleans, deduplicates, imputes, flags passenger outliers, and builds a SQLite database containing the cleaned observations and dashboard summaries.
@@ -38,18 +44,7 @@ Use the dashboard filter form to compare a date range, line, and/or stop. **Down
 
 The project now includes `render.yaml` for a paid Render web service with a 5 GB persistent disk mounted at `/var/data`. Render's persistent disk is only available to the running service, not during the build step, so the existing SQLite database must be copied to the disk after the first deploy.
 
-1. Create an empty repository in your GitHub account, then open PowerShell in this project folder and run:
-
-   ```powershell
-   git init -b main
-   git add .
-   git status --short
-   git commit -m "Prepare transit analysis project"
-   git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
-   git push -u origin main
-   ```
-
-   Replace the remote URL with your repository's URL. Keep `.gitignore` in the repository. It excludes the 115 MB Parquet file and large CSV/database files from GitHub; the source ZIP still includes the Parquet dataset.
+1. Connect the existing repository, <https://github.com/varshinin-29-star/FDE-MINI-PROJECT>, to Render. The Parquet file and generated CSV/database are excluded from GitHub by `.gitignore`; the source ZIP includes the Parquet dataset.
 2. In Render, choose **New → Blueprint**, connect that repository, and approve the `transit-insights` service. The service needs a paid plan that supports persistent disks; review the disk size and cost in Render before creating it.
 3. After the first deploy, use Render's SSH details and Windows `scp` to copy the local `transport.db` to `/var/data/transport.db` on the service. The command format is `scp -s .\\transport.db YOUR_SERVICE@ssh.YOUR_REGION.render.com:/var/data/transport.db`; replace the SSH destination with the value shown for your service. Keep the disk mounted at `/var/data`; the app will return a clear 503 until the database is copied.
 4. Open the `https://<your-service>.onrender.com` address shown by Render. Check the home page and `/api/summary`.

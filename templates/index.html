@@ -30,6 +30,7 @@
 
   <main id="dashboard">
     <section class="panel filter-panel" aria-label="Dashboard filters">
+      <h2 class="filter-title">Filter the dashboard</h2>
       <form method="get" action="{{ url_for('index') }}" class="filter-form">
         <label>From
           <input type="date" name="date_from" value="{{ filters.date_from }}"
@@ -124,6 +125,22 @@
     <section class="insight-strip">
       <div><p class="eyebrow">Interpret with care</p><h2>What the numbers can tell us</h2></div>
       <p>The highest-load hours and line/stop rankings can help identify where service planning deserves a closer look. They are descriptive signals, not proof of a cause. The source has line and stop IDs but no names or geographic coordinates, so this dashboard avoids assigning locations it cannot verify.</p>
+    </section>
+
+    <section class="panel completion-panel" aria-labelledby="completion-title">
+      <div class="panel-heading">
+        <div><p class="eyebrow">Final review</p><h2 id="completion-title">Project completion checklist</h2></div>
+      </div>
+      <ul class="completion-list">
+        <li><span class="status-badge complete">Complete</span> All five dashboard charts verified.</li>
+        <li><span class="status-badge complete">Complete</span> Filter, CSV, search, and navigation controls tested.</li>
+        <li><span class="status-badge complete">Complete</span> Theme switching checked.</li>
+        <li><span class="status-badge complete">Complete</span> Key metrics and rankings checked against SQLite records.</li>
+        <li><span class="status-badge complete">Complete</span> Flask page, JSON API, and health check tested.</li>
+        <li><span class="status-badge complete">Complete</span> Final presentation and source package prepared.</li>
+        <li><span class="status-badge complete">Complete</span> Final review of the dashboard and submission files completed.</li>
+      </ul>
+      <p class="deployment-note">Public hosting is not configured; it was not required for this completed local review.</p>
     </section>
   </main>
 

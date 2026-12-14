@@ -368,15 +368,101 @@ def main() -> None:
     slide = presentation.slides.add_slide(blank)
     add_title(
         slide,
-        "Validation and handoff",
-        "Final local checks completed; cloud deployment remains optional.",
+        "Dashboard overview",
+        "The live dashboard combines filters, key metrics, charts, and ranked results.",
+    )
+    filter_cards = (
+        ("DATE RANGE", "Choose start and end dates", PALE_TEAL),
+        ("LINE", "Select a route or all lines", GOLD),
+        ("STOP", "Select a stop or all stops", RGBColor(252, 228, 219)),
+        ("ACTIONS", "Apply filters · Download CSV", RGBColor(225, 232, 247)),
+    )
+    card_width = 2.88
+    for index, (label, value, color) in enumerate(filter_cards):
+        left = 0.65 + index * 3.05
+        card = slide.shapes.add_shape(
+            MSO_SHAPE.ROUNDED_RECTANGLE,
+            Inches(left),
+            Inches(1.65),
+            Inches(card_width),
+            Inches(0.62),
+        )
+        card.fill.solid()
+        card.fill.fore_color.rgb = color
+        card.line.fill.background()
+        text_box = slide.shapes.add_textbox(
+            Inches(left + 0.12),
+            Inches(1.72),
+            Inches(card_width - 0.24),
+            Inches(0.49),
+        )
+        frame = text_box.text_frame
+        frame.clear()
+        label_paragraph = frame.paragraphs[0]
+        label_paragraph.text = label
+        label_paragraph.font.name = "Aptos"
+        label_paragraph.font.size = Pt(8)
+        label_paragraph.font.bold = True
+        label_paragraph.font.color.rgb = TEAL
+        value_paragraph = frame.add_paragraph()
+        value_paragraph.text = value
+        value_paragraph.font.name = "Aptos"
+        value_paragraph.font.size = Pt(9)
+        value_paragraph.font.color.rgb = INK
+
+    chart_cards = (
+        ("monthly_trend.png", 0.65, 2.48, 3.82, 1.82, 3.48),
+        ("hourly_load.png", 4.75, 2.48, 3.82, 1.82, 3.48),
+        ("top_lines.png", 8.85, 2.48, 3.82, 1.82, 3.48),
+        ("top_stops.png", 1.05, 4.48, 5.3, 2.55, 4.5),
+        ("direction_utilization.png", 6.98, 4.48, 5.3, 2.55, 4.35),
+    )
+    for name, left, top, width, height, image_width in chart_cards:
+        card = slide.shapes.add_shape(
+            MSO_SHAPE.ROUNDED_RECTANGLE,
+            Inches(left),
+            Inches(top),
+            Inches(width),
+            Inches(height),
+        )
+        card.fill.solid()
+        card.fill.fore_color.rgb = RGBColor(248, 250, 250)
+        card.line.color.rgb = PALE_TEAL
+        add_chart(
+            slide,
+            name,
+            left + (width - image_width) / 2,
+            top + 0.06,
+            image_width,
+        )
+
+    note = slide.shapes.add_textbox(
+        Inches(0.75),
+        Inches(7.05),
+        Inches(11.9),
+        Inches(0.2),
+    )
+    note_paragraph = note.text_frame.paragraphs[0]
+    note_paragraph.text = "Presentation preview is static; date, line, and stop filters are interactive in the web dashboard."
+    note_paragraph.font.name = "Aptos"
+    note_paragraph.font.size = Pt(8)
+    note_paragraph.font.italic = True
+    note_paragraph.font.color.rgb = MUTED
+
+    slide = presentation.slides.add_slide(blank)
+    add_title(
+        slide,
+        "Project completion checklist",
+        "All local review and submission checks are complete.",
     )
     add_bullets(slide, [
-        "Verified all five charts render and stay inside their dashboard cards.",
-        "Checked summary metrics against the SQLite row-level data and aggregate tables.",
-        "Tested dashboard navigation, theme switching, ranking search, combined filters, and CSV export.",
-        "Confirmed the JSON API, validation errors, Python syntax, and downloadable source package.",
-        "Render deployment instructions are included; launching requires a hosting account, paid service/disk, and database upload.",
+        "Verified all five dashboard charts render without overflow.",
+        "Tested filters, CSV export, ranking search, navigation, and theme switching.",
+        "Checked dashboard statistics against the SQLite row-level records.",
+        "Tested the Flask page, JSON API, health check, and invalid-filter responses.",
+        "Prepared the final presentation and downloadable source package.",
+        "Completed the final review of the dashboard and submission files.",
+        "Public hosting is not configured; it was not required for this local submission.",
     ], size=18)
 
     for slide in presentation.slides:
