@@ -230,7 +230,9 @@ def parse_filters() -> dict[str, Any]:
             try:
                 date.fromisoformat(value)
             except ValueError as error:
-                raise ValueError(f"{label} must use YYYY-MM-DD format.") from error
+                raise ValueError(
+                    f"{label} must use YYYY-MM-DD format."
+                ) from error
     if date_from and date_to and date_from > date_to:
         raise ValueError("Start date must not be later than end date.")
 
@@ -238,7 +240,9 @@ def parse_filters() -> dict[str, Any]:
         line_id = int(line_value) if line_value else None
         stop_id = int(stop_value) if stop_value else None
     except ValueError as error:
-        raise ValueError("Line and stop filters must be numeric IDs.") from error
+        raise ValueError(
+            "Line and stop filters must be numeric IDs."
+        ) from error
     return {
         "date_from": date_from or None,
         "date_to": date_to or None,
@@ -299,11 +303,16 @@ def export_csv():
         ]
     )
     kpis = data["kpis"]
+    first_day = (
+        data["filters"]["date_from"] or data["date_limits"]["first_day"]
+    )
+    last_day = (
+        data["filters"]["date_to"] or data["date_limits"]["last_day"]
+    )
     writer.writerow(
         [
             "Summary",
-            f"{data['filters']['date_from'] or data['date_limits']['first_day']} "
-            f"to {data['filters']['date_to'] or data['date_limits']['last_day']}",
+            f"{first_day} to {last_day}",
             kpis["observations"],
             kpis["avg_passengers"],
             kpis["avg_load_pct"],
